@@ -58,7 +58,7 @@ public class ValueTypeResultBenchmarks
     public int UnionResultCreateSuccess() => Result<int>.Success(SuccessValue).AsValue();
 
     [Benchmark]
-    public int OperationResultCreateSuccess() => (int)OperationResult.Result.Success(SuccessValue).Value!;
+    public int OperationResultCreateSuccess() => OperationResult.Result.Success(SuccessValue).GetValueOrDefault()!;
 
     [Benchmark]
     public Exception UnionResultCreateFailure() => Result<int>.Failure(FailureException).AsException();
@@ -70,7 +70,7 @@ public class ValueTypeResultBenchmarks
     public int UnionResultReadSuccess() => _unionSuccess.AsValue();
 
     [Benchmark]
-    public int OperationResultReadSuccess() => (int)_operationSuccess.Value!;
+    public int OperationResultReadSuccess() => _operationSuccess.GetValueOrDefault()!;
 
     [Benchmark]
     public Exception UnionResultReadFailure() => _unionFailure.AsException();
