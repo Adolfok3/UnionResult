@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Divino.OperationResult" />
+    <PackageReference Include="FluentResults" />
   </ItemGroup>
 
   <ItemGroup>
