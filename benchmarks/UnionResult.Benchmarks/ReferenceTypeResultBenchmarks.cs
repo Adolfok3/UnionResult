@@ -9,6 +9,9 @@ namespace UnionResult.Benchmarks;
 /// of each Result shape from the boxing cost measured in <see cref="ValueTypeResultBenchmarks"/>.
 /// FluentResults.Result&lt;Product&gt; is a class, so its create path allocates the result
 /// object itself on top of the reasons list its failures carry.
+/// Ardalis.Result.Result&lt;Product&gt; is also a class, so its create path allocates the
+/// result object too, and its failure carries an allocated array of error strings. It has
+/// no exception payload, so the failure path is read as the first entry of <c>Errors</c>.
 /// Create and Read are benchmarked separately for the same reason as the value-type case:
 /// it keeps the two costs (producing vs consuming a Result) from being conflated. Both use
 /// the non-boxing accessor (AsValue()/.Value), matching normal API usage.
@@ -26,6 +29,8 @@ public class ReferenceTypeResultBenchmarks
     private OperationResult.Result<Product> _operationFailure;
     private FluentResults.Result<Product>? _fluentSuccess;
     private FluentResults.Result<Product>? _fluentFailure;
+    private Ardalis.Result.Result<Product>? _ardalisSuccess;
+    private Ardalis.Result.Result<Product>? _ardalisFailure;
 
     [GlobalSetup]
     public void Setup()
@@ -36,13 +41,15 @@ public class ReferenceTypeResultBenchmarks
         _operationFailure = OperationResult.Result.Error<Product>(FailureException);
         _fluentSuccess = FluentResults.Result.Ok(SuccessValue);
         _fluentFailure = FluentResults.Result.Fail<Product>(FailureMessage);
+        _ardalisSuccess = Ardalis.Result.Result<Product>.Success(SuccessValue);
+        _ardalisFailure = Ardalis.Result.Result<Product>.Error(FailureMessage);
     }
 
     [Benchmark]
     public Product UnionResultCreateSuccess() => Result<Product>.Success(SuccessValue).AsValue();
 
     [Benchmark]
-    public Product OperationResultCreateSuccess() => OperationResult.Result.Success(SuccessValue).Value!;
+    public Product OperationResultCreateSuccess() => (Product)OperationResult.Result.Success(SuccessValue).Value!;
 
     [Benchmark]
     public Exception UnionResultCreateFailure() => Result<Product>.Failure(FailureException).AsException();
@@ -54,7 +61,7 @@ public class ReferenceTypeResultBenchmarks
     public Product UnionResultReadSuccess() => _unionSuccess.AsValue();
 
     [Benchmark]
-    public Product OperationResultReadSuccess() => _operationSuccess.Value!;
+    public Product OperationResultReadSuccess() => (Product)_operationSuccess.Value!;
 
     [Benchmark]
     public Exception UnionResultReadFailure() => _unionFailure.AsException();
@@ -73,4 +80,16 @@ public class ReferenceTypeResultBenchmarks
 
     [Benchmark]
     public FluentResults.IReason FluentResultsReadFailure() => _fluentFailure!.Reasons[0];
+
+    [Benchmark]
+    public Product ArdalisResultCreateSuccess() => Ardalis.Result.Result<Product>.Success(SuccessValue).Value;
+
+    [Benchmark]
+    public string ArdalisResultCreateFailure() => Ardalis.Result.Result<Product>.Error(FailureMessage).Errors.First();
+
+    [Benchmark]
+    public Product ArdalisResultReadSuccess() => _ardalisSuccess!.Value!;
+
+    [Benchmark]
+    public string ArdalisResultReadFailure() => _ardalisFailure!.Errors.First();
 }

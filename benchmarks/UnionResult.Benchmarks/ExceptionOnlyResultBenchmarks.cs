@@ -7,7 +7,9 @@ namespace UnionResult.Benchmarks;
 /// Compares the non-generic Result from each package: no payload, just a
 /// success/failure signal plus (on failure) the causing exception. FluentResults keeps a
 /// reasons list rather than an exception, so its failure payload is read as the first
-/// <c>IReason</c> from <c>Reasons</c>.
+/// <c>IReason</c> from <c>Reasons</c>. Ardalis.Result keeps a list of error strings
+/// rather than an exception, so its failure payload is read as the first entry of
+/// <c>Errors</c>.
 /// </summary>
 [Config(typeof(InProcessConfig))]
 public class ExceptionOnlyResultBenchmarks
@@ -21,6 +23,8 @@ public class ExceptionOnlyResultBenchmarks
     private OperationResult.Result _operationFailure;
     private FluentResults.Result? _fluentSuccess;
     private FluentResults.Result? _fluentFailure;
+    private Ardalis.Result.Result? _ardalisSuccess;
+    private Ardalis.Result.Result? _ardalisFailure;
 
     [GlobalSetup]
     public void Setup()
@@ -31,6 +35,8 @@ public class ExceptionOnlyResultBenchmarks
         _operationFailure = OperationResult.Result.Error(FailureException);
         _fluentSuccess = FluentResults.Result.Ok();
         _fluentFailure = FluentResults.Result.Fail(FailureMessage);
+        _ardalisSuccess = Ardalis.Result.Result.Success();
+        _ardalisFailure = Ardalis.Result.Result.Error(FailureMessage);
     }
 
     [Benchmark]
@@ -68,4 +74,16 @@ public class ExceptionOnlyResultBenchmarks
 
     [Benchmark]
     public FluentResults.IReason FluentResultsReadFailure() => _fluentFailure!.Reasons[0];
+
+    [Benchmark]
+    public bool ArdalisResultCreateSuccess() => Ardalis.Result.Result.Success().IsSuccess;
+
+    [Benchmark]
+    public string ArdalisResultCreateFailure() => Ardalis.Result.Result.Error(FailureMessage).Errors.First();
+
+    [Benchmark]
+    public bool ArdalisResultReadSuccess() => _ardalisSuccess!.IsSuccess;
+
+    [Benchmark]
+    public string ArdalisResultReadFailure() => _ardalisFailure!.Errors.First();
 }
