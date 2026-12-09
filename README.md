@@ -158,30 +158,31 @@ var message = result switch
 
 ## Benchmarks
 
-`UnionResult` was benchmarked against [`Divino.OperationResult`](https://github.com/victorDivino/operationResult), a similar Result-pattern package, across three scenarios: a value-type payload (`int`), a reference-type payload (`Product`), and no payload at all. Each scenario measures creating a result (`Create`) and reading an already-built one (`Read`), for both the success and failure paths.
+`UnionResult` was benchmarked against three Result-pattern packages - [`Divino.OperationResult`](https://github.com/victorDivino/operationResult), [`FluentResults`](https://github.com/marcinmax43/FluentResults) and [`Ardalis.Result`](https://github.com/ardalis/Result) - across three scenarios: a value-type payload (`int`), a reference-type payload (`Product`), and no payload at all. Each scenario measures creating a result (`Create`) and reading an already-built one (`Read`), for both the success and failure paths. Allocation is shown in parentheses where a path allocates.
 
-**Environment:** BenchmarkDotNet v0.15.8, Windows 11, AMD Ryzen 7 7800X3D 4.20GHz, .NET SDK 11.0.100-preview.5, in-process toolchain.
+**Environment:** BenchmarkDotNet v0.15.8, Windows 11 (10.0.26300.10075), AMD Ryzen 7 7800X3D 4.20GHz, .NET SDK 11.0.101, in-process toolchain. **Packages tested:** `UnionResult`, `Divino.OperationResult` 5.0.0, `FluentResults` 4.0.0, `Ardalis.Result` 10.1.0.
 
-| Category                     | Operation      | UnionResult | OperationResult | Allocated  | Winner                  |
-| ---------------------------- | -------------- | ----------: | --------------: | :--------: | ----------------------- |
-| **Value type (int)**         | Create Success |   0.0044 ns |       0.0000 ns | 0 B (both) | tie (noise)             |
-|                              | Create Failure |   0.2049 ns |       0.6265 ns | 0 B (both) | UnionResult (~3x)       |
-|                              | Read Success   |   0.4157 ns |       0.0023 ns | 0 B (both) | OperationResult         |
-|                              | Read Failure   |   0.6244 ns |       0.2201 ns | 0 B (both) | OperationResult (~3x)   |
-| **Reference type (Product)** | Create Success |   0.1977 ns |       0.2250 ns | 0 B (both) | tie                     |
-|                              | Create Failure |   0.2374 ns |       1.1618 ns | 0 B (both) | UnionResult (~5x)       |
-|                              | Read Success   |   0.6298 ns |       0.2062 ns | 0 B (both) | OperationResult (~3x)   |
-|                              | Read Failure   |   0.6286 ns |       0.2114 ns | 0 B (both) | OperationResult (~3x)   |
-| **No payload**               | Create Success |   0.0001 ns |       0.0024 ns | 0 B (both) | tie (noise)             |
-|                              | Create Failure |   0.2248 ns |       0.6071 ns | 0 B (both) | UnionResult (~2.7x)     |
-|                              | Read Success   |   0.0327 ns |       0.0005 ns | 0 B (both) | tie (noise)             |
-|                              | Read Failure   |   0.6227 ns |       0.2338 ns | 0 B (both) | OperationResult (~2.7x) |
+| Category                     | Operation      | UnionResult | OperationResult |      FluentResults |   Ardalis.Result | Winner                              |
+| ---------------------------- | -------------- | ----------: | --------------: | -----------------: | ---------------: | ----------------------------------- |
+| **Value type (int)**         | Create Success |   0.0036 ns |       0.6095 ns | 24.8315 ns (160 B) |        0.0000 ns | tie (noise)                         |
+|                              | Create Failure |   0.2188 ns |       0.2153 ns | 28.9154 ns (240 B) | 8.4313 ns (32 B) | UnionResult / OperationResult       |
+|                              | Read Success   |   0.4117 ns |       0.2136 ns |   9.2892 ns (48 B) |        0.0368 ns | Ardalis.Result                      |
+|                              | Read Failure   |   0.6252 ns |       0.6201 ns |          0.8222 ns |        9.7418 ns | UnionResult / OperationResult       |
+| **Reference type (Product)** | Create Success |   0.2177 ns |       0.2291 ns | 28.9520 ns (160 B) |        0.2191 ns | tie                                 |
+|                              | Create Failure |   0.2405 ns |       0.2156 ns | 29.4747 ns (240 B) | 8.2395 ns (32 B) | OperationResult                     |
+|                              | Read Success   |   0.6232 ns |       0.8378 ns |   9.8408 ns (48 B) |        0.2200 ns | Ardalis.Result                      |
+|                              | Read Failure   |   0.6124 ns |       0.6265 ns |          0.8316 ns |        9.8236 ns | UnionResult                         |
+| **No payload**               | Create Success |   0.0013 ns |       0.2164 ns |  12.2644 ns (80 B) |        0.0023 ns | tie (noise)                         |
+|                              | Create Failure |   0.5648 ns |       0.1585 ns | 34.3582 ns (240 B) | 8.5554 ns (32 B) | OperationResult                     |
+|                              | Read Success   |   0.0064 ns |       0.2106 ns |   9.2483 ns (48 B) |        0.2066 ns | UnionResult                         |
+|                              | Read Failure   |   0.6137 ns |       0.6137 ns |          0.8155 ns |        9.4791 ns | tie (UnionResult / OperationResult) |
 
 **Takeaways:**
 
-- Neither package allocates in any scenario measured.
-- `UnionResult` matches or beats `OperationResult` on every `Create` scenario - notably ~3-5x faster creating a failure.
-- `OperationResult` is consistently faster to _read_ an already-built result (~0.2-0.4 ns) - `AsValue()`/`AsException()` validate the result's state before returning, which is the cost of that safety check.
+- The two struct-based packages (`UnionResult`, `OperationResult`) never allocate; the two class-based ones (`FluentResults`, `Ardalis.Result`) allocate the result object on every `Create` (80-160 B on success, 32-240 B on failure), which is why they are an order of magnitude slower to create.
+- `UnionResult` and `OperationResult` are neck-and-neck in the sub-nanosecond range across most scenarios - neither is consistently ahead, and the gaps between them are within measurement noise.
+- `FluentResults` allocates on `Read Success` too (48 B): its `Value` getter enumerates the reasons list, so reading a success costs ~9 ns. `Ardalis.Result` reads a success in ~0.2 ns (the value is a plain field) but reading a failure costs ~9-10 ns, because `Errors.First()` walks an allocated array.
+- `UnionResult` is the fastest reader of a failure in the reference-type and no-payload scenarios, and the fastest reader of a success when there is no payload.
 - Values under ~0.03 ns aren't meaningful differences - that's the measurement floor of the benchmark itself.
 
 The benchmark source lives in [`benchmarks/UnionResult.Benchmarks`](./benchmarks/UnionResult.Benchmarks).

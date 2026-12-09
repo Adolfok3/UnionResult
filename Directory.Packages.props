@@ -4,8 +4,10 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Benchmarks -->
+    <PackageVersion Include="Ardalis.Result" Version="10.1.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageVersion Include="Divino.OperationResult" Version="4.0.1" />
+    <PackageVersion Include="Divino.OperationResult" Version="5.0.0" />
+    <PackageVersion Include="FluentResults" Version="4.0.0" />
     <!-- Analyzers -->
     <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />

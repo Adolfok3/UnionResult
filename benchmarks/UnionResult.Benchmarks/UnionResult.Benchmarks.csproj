@@ -7,8 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Ardalis.Result" />
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Divino.OperationResult" />
+    <PackageReference Include="FluentResults" />
   </ItemGroup>
 
   <ItemGroup>
