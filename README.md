@@ -162,20 +162,20 @@ var message = result switch
 
 **Environment:** BenchmarkDotNet v0.15.8, Windows 11 (10.0.26300.10075), AMD Ryzen 7 7800X3D 4.20GHz, .NET SDK 11.0.101, in-process toolchain. **Packages tested:** `UnionResult`, `Divino.OperationResult` 5.0.0, `FluentResults` 4.0.0, `Ardalis.Result` 10.1.0.
 
-| Category                     | Operation      | UnionResult | OperationResult | FluentResults    | Ardalis.Result   | Winner                        |
-| ---------------------------- | -------------- | ----------: | --------------: | ---------------: | ---------------: | ----------------------------- |
-| **Value type (int)**         | Create Success |   0.0036 ns |       0.6095 ns | 24.8315 ns (160 B) |   0.0000 ns | tie (noise)                   |
-|                              | Create Failure |   0.2188 ns |       0.2153 ns | 28.9154 ns (240 B) | 8.4313 ns (32 B) | UnionResult / OperationResult |
-|                              | Read Success   |   0.4117 ns |       0.2136 ns |  9.2892 ns (48 B)  |   0.0368 ns | Ardalis.Result                |
-|                              | Read Failure   |   0.6252 ns |       0.6201 ns |  0.8222 ns         |   9.7418 ns | UnionResult / OperationResult |
-| **Reference type (Product)** | Create Success |   0.2177 ns |       0.2291 ns | 28.9520 ns (160 B) |   0.2191 ns | tie                           |
-|                              | Create Failure |   0.2405 ns |       0.2156 ns | 29.4747 ns (240 B) | 8.2395 ns (32 B) | OperationResult               |
-|                              | Read Success   |   0.6232 ns |       0.8378 ns |  9.8408 ns (48 B)  |   0.2200 ns | Ardalis.Result                |
-|                              | Read Failure   |   0.6124 ns |       0.6265 ns |  0.8316 ns         |   9.8236 ns | UnionResult                   |
-| **No payload**               | Create Success |   0.0013 ns |       0.2164 ns | 12.2644 ns (80 B)  |   0.0023 ns | tie (noise)                   |
-|                              | Create Failure |   0.5648 ns |       0.1585 ns | 34.3582 ns (240 B) | 8.5554 ns (32 B) | OperationResult               |
-|                              | Read Success   |   0.0064 ns |       0.2106 ns |  9.2483 ns (48 B)  |   0.2066 ns | UnionResult                   |
-|                              | Read Failure   |   0.6137 ns |       0.6137 ns |  0.8155 ns         |   9.4791 ns | tie (UnionResult / OperationResult) |
+| Category                     | Operation      | UnionResult | OperationResult |      FluentResults |   Ardalis.Result | Winner                              |
+| ---------------------------- | -------------- | ----------: | --------------: | -----------------: | ---------------: | ----------------------------------- |
+| **Value type (int)**         | Create Success |   0.0036 ns |       0.6095 ns | 24.8315 ns (160 B) |        0.0000 ns | tie (noise)                         |
+|                              | Create Failure |   0.2188 ns |       0.2153 ns | 28.9154 ns (240 B) | 8.4313 ns (32 B) | UnionResult / OperationResult       |
+|                              | Read Success   |   0.4117 ns |       0.2136 ns |   9.2892 ns (48 B) |        0.0368 ns | Ardalis.Result                      |
+|                              | Read Failure   |   0.6252 ns |       0.6201 ns |          0.8222 ns |        9.7418 ns | UnionResult / OperationResult       |
+| **Reference type (Product)** | Create Success |   0.2177 ns |       0.2291 ns | 28.9520 ns (160 B) |        0.2191 ns | tie                                 |
+|                              | Create Failure |   0.2405 ns |       0.2156 ns | 29.4747 ns (240 B) | 8.2395 ns (32 B) | OperationResult                     |
+|                              | Read Success   |   0.6232 ns |       0.8378 ns |   9.8408 ns (48 B) |        0.2200 ns | Ardalis.Result                      |
+|                              | Read Failure   |   0.6124 ns |       0.6265 ns |          0.8316 ns |        9.8236 ns | UnionResult                         |
+| **No payload**               | Create Success |   0.0013 ns |       0.2164 ns |  12.2644 ns (80 B) |        0.0023 ns | tie (noise)                         |
+|                              | Create Failure |   0.5648 ns |       0.1585 ns | 34.3582 ns (240 B) | 8.5554 ns (32 B) | OperationResult                     |
+|                              | Read Success   |   0.0064 ns |       0.2106 ns |   9.2483 ns (48 B) |        0.2066 ns | UnionResult                         |
+|                              | Read Failure   |   0.6137 ns |       0.6137 ns |          0.8155 ns |        9.4791 ns | tie (UnionResult / OperationResult) |
 
 **Takeaways:**
 
